@@ -15,4 +15,4 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 EXPOSE 7860
 
-CMD ["uvicorn", "econpulse.api:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["sh", "-c", "uvicorn econpulse.api:app --host 0.0.0.0 --port ${PORT:-7860}"]
