@@ -1,0 +1,215 @@
+assets:
+  - id: wti_crude
+    symbol: "CL=F"
+    name: "WTI Crude Oil"
+    category: "Energy"
+    unit: "USD / bbl"
+    region: "North America"
+    lat: 31.99
+    lon: -102.08
+    fred_series: "DCOILWTICO"
+    keywords: ["crude oil", "OPEC", "WTI", "oil supply", "refinery", "strait of hormuz"]
+    rss_queries: ["crude oil prices OPEC supply", "WTI oil market disruption"]
+
+  - id: brent_crude
+    symbol: "BZ=F"
+    name: "Brent Crude Oil"
+    category: "Energy"
+    unit: "USD / bbl"
+    region: "Europe / Middle East"
+    lat: 57.15
+    lon: 2.10
+    fred_series: "DCOILBRENTEU"
+    keywords: ["brent crude", "OPEC+", "shipping", "red sea", "oil embargo"]
+    rss_queries: ["Brent crude oil supply", "OPEC oil production"]
+
+  - id: wheat
+    symbol: "ZW=F"
+    name: "CBOT Wheat"
+    category: "Agriculture"
+    unit: "USc / bu"
+    region: "Black Sea / US Plains"
+    lat: 46.48
+    lon: 30.72
+    fred_series: "PWHEAMTUSDM"
+    keywords: ["wheat", "grain export", "black sea", "drought", "harvest", "food security"]
+    rss_queries: ["wheat prices harvest drought", "global grain export wheat"]
+
+  - id: corn
+    symbol: "ZC=F"
+    name: "CBOT Corn"
+    category: "Agriculture"
+    unit: "USc / bu"
+    region: "US Midwest"
+    lat: 41.88
+    lon: -93.10
+    fred_series: "PMAIZMTUSDM"
+    keywords: ["corn", "maize", "ethanol", "midwest drought", "grain"]
+    rss_queries: ["corn prices harvest weather", "maize ethanol supply"]
+
+  - id: natgas
+    symbol: "NG=F"
+    name: "Henry Hub Natural Gas"
+    category: "Energy"
+    unit: "USD / MMBtu"
+    region: "US Gulf / Europe LNG"
+    lat: 29.97
+    lon: -92.13
+    fred_series: "DHHNGSP"
+    keywords: ["natural gas", "LNG", "pipeline", "cold snap", "gas storage"]
+    rss_queries: ["natural gas LNG prices", "gas pipeline supply Europe US"]
+
+  - id: eurusd
+    symbol: "EURUSD=X"
+    name: "EUR / USD Exchange Rate"
+    category: "Currency"
+    unit: "USD per EUR"
+    region: "Eurozone"
+    lat: 50.11
+    lon: 8.68
+    fred_series: "DEXUSEU"
+    keywords: ["ECB", "euro dollar", "inflation", "interest rate", "central bank"]
+    rss_queries: ["ECB interest rate euro dollar", "eurozone inflation currency"]
+
+  - id: soybeans
+    symbol: "ZS=F"
+    name: "CBOT Soybeans"
+    category: "Agriculture"
+    unit: "USc / bu"
+    region: "Brazil / US Midwest"
+    lat: -12.54
+    lon: -55.72
+    fred_series: "PSOYBUSDM"
+    keywords: ["soybeans", "soybean", "brazil harvest", "china import", "oilseed"]
+    rss_queries: ["soybean prices Brazil US harvest", "global soybean export demand"]
+
+  - id: sugar
+    symbol: "SB=F"
+    name: "Raw Sugar #11"
+    category: "Agriculture"
+    unit: "USc / lb"
+    region: "Brazil / India"
+    lat: -21.17
+    lon: -47.81
+    fred_series: "PSUGAISAUSDM"
+    keywords: ["sugar prices", "cane harvest", "ethanol", "india sugar export", "drought"]
+    rss_queries: ["raw sugar prices Brazil India", "sugar export supply drought"]
+
+  - id: gold
+    symbol: "GC=F"
+    name: "COMEX Gold"
+    category: "Metals"
+    unit: "USD / oz"
+    region: "Global Safe Haven"
+    lat: 51.51
+    lon: -0.13
+    fred_series: "GOLDAMGBD228NLBM"
+    keywords: ["gold price", "fed rate", "inflation hedge", "central bank gold", "safe haven"]
+    rss_queries: ["gold prices central bank inflation", "COMEX gold safe haven demand"]
+
+  - id: copper
+    symbol: "HG=F"
+    name: "COMEX Copper"
+    category: "Metals"
+    unit: "USD / lb"
+    region: "Chile / China Industrial"
+    lat: -23.65
+    lon: -70.40
+    fred_series: "PCOPPUSDM"
+    keywords: ["copper price", "chile mine", "china stimulus", "ev demand", "industrial metals"]
+    rss_queries: ["copper prices China manufacturing", "Chile copper mine supply"]
+
+  - id: usdjpy
+    symbol: "JPY=X"
+    name: "USD / JPY Exchange Rate"
+    category: "Currency"
+    unit: "JPY per USD"
+    region: "Japan"
+    lat: 35.68
+    lon: 139.65
+    fred_series: "DEXJPUS"
+    keywords: ["bank of japan", "yen", "usdjpy", "carry trade", "boj rate"]
+    rss_queries: ["Bank of Japan yen exchange rate", "USD JPY monetary policy"]
+
+  - id: usdinr
+    symbol: "INR=X"
+    name: "USD / INR Exchange Rate"
+    category: "Currency"
+    unit: "INR per USD"
+    region: "India"
+    lat: 19.08
+    lon: 72.88
+    fred_series: "DEXINUS"
+    keywords: ["indian rupee", "rbi", "usdinr", "india oil import", "inflation"]
+    rss_queries: ["Indian rupee RBI oil imports", "USD INR exchange rate"]
+
+  - id: silver
+    symbol: "SI=F"
+    name: "COMEX Silver"
+    category: "Metals"
+    unit: "USD / oz"
+    region: "Mexico / Peru"
+    lat: 22.77
+    lon: -102.57
+    fred_series: "SLVPRUSD"
+    keywords: ["silver price", "solar demand", "precious metals", "industrial silver", "fed rate"]
+    rss_queries: ["silver prices industrial solar demand", "COMEX silver precious metals"]
+
+  - id: platinum
+    symbol: "PL=F"
+    name: "NYMEX Platinum"
+    category: "Metals"
+    unit: "USD / oz"
+    region: "South Africa"
+    lat: -25.67
+    lon: 27.24
+    keywords: ["platinum price", "south africa mining", "autocatalyst", "pgm supply"]
+    rss_queries: ["platinum prices South Africa mining", "NYMEX platinum supply"]
+
+  - id: coffee
+    symbol: "KC=F"
+    name: "ICE Arabica Coffee"
+    category: "Agriculture"
+    unit: "USc / lb"
+    region: "Brazil / Colombia"
+    lat: -21.55
+    lon: -45.43
+    fred_series: "PCOFFOTMUSDM"
+    keywords: ["coffee price", "brazil frost", "arabica", "drought coffee", "harvest"]
+    rss_queries: ["coffee prices Brazil weather frost", "arabica coffee supply"]
+
+  - id: gasoline
+    symbol: "RB=F"
+    name: "RBOB Gasoline"
+    category: "Energy"
+    unit: "USD / gal"
+    region: "US Gulf Coast"
+    lat: 29.76
+    lon: -95.37
+    fred_series: "GASREGW"
+    keywords: ["gasoline price", "fuel prices", "refinery", "driving season", "crude oil"]
+    rss_queries: ["gasoline fuel prices US refinery", "RBOB gasoline supply"]
+
+  - id: audusd
+    symbol: "AUDUSD=X"
+    name: "AUD / USD Exchange Rate"
+    category: "Currency"
+    unit: "USD per AUD"
+    region: "Australia / APAC"
+    lat: -33.87
+    lon: 151.21
+    fred_series: "DEXUSAL"
+    keywords: ["rba", "australian dollar", "iron ore", "china demand", "audusd"]
+    rss_queries: ["Australian dollar RBA commodity exports", "AUD USD exchange rate"]
+
+  - id: usdbrl
+    symbol: "BRL=X"
+    name: "USD / BRL Exchange Rate"
+    category: "Currency"
+    unit: "BRL per USD"
+    region: "Brazil"
+    lat: -23.55
+    lon: -46.63
+    fred_series: "DEXBZUS"
+    keywords: ["brazilian real", "selic rate", "usdbrl", "brazil fiscal", "central bank brazil"]
+    rss_queries: ["Brazilian real Selic interest rate", "USD BRL exchange rate"]
