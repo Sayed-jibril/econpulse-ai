@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import json
+import math
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -150,25 +151,29 @@ def asset_overview(asset_id: str) -> dict[str, Any]:
             .all()
         )
         if mkt_rows:
-            df_h = pd.DataFrame(
-                [{"date": r.obs_date.isoformat(), "close": float(r.close)} for r in mkt_rows]
-            )
-            df_h["ema20"] = df_h["close"].ewm(span=20, adjust=False).mean()
-            roll20 = df_h["close"].rolling(20, min_periods=5)
-            std20 = roll20.std().fillna(0.0)
-            mean20 = roll20.mean().fillna(df_h["close"])
-            df_h["bb_upper"] = mean20 + 2.0 * std20
-            df_h["bb_lower"] = mean20 - 2.0 * std20
-            history = [
-                {
-                    "date": rec["date"],
-                    "close": round(rec["close"], 4),
-                    "ema20": round(rec["ema20"], 4),
-                    "bb_upper": round(rec["bb_upper"], 4),
-                    "bb_lower": round(rec["bb_lower"], 4),
-                }
-                for rec in df_h.to_dict(orient="records")
-            ]
+            closes = [float(r.close) for r in mkt_rows]
+            ema = closes[0]
+            alpha = 2.0 / 21.0
+            history = []
+            for idx, r in enumerate(mkt_rows):
+                c = closes[idx]
+                ema = c if idx == 0 else (c * alpha + ema * (1.0 - alpha))
+                win = closes[max(0, idx - 19) : idx + 1]
+                mean20 = sum(win) / len(win)
+                std20 = (
+                    math.sqrt(sum((v - mean20) ** 2 for v in win) / (len(win) - 1))
+                    if len(win) >= 5
+                    else 0.0
+                )
+                history.append(
+                    {
+                        "date": r.obs_date.isoformat(),
+                        "close": round(c, 4),
+                        "ema20": round(ema, 4),
+                        "bb_upper": round(mean20 + 2.0 * std20, 4),
+                        "bb_lower": round(mean20 - 2.0 * std20, 4),
+                    }
+                )
         else:
             history = []
 
@@ -413,22 +418,21 @@ def asset_news(asset_id: str) -> dict[str, Any]:
             round(float(weather_latest.temp_anomaly_c), 2) if weather_latest else 0.0
         )
 
-    df_e = pd.DataFrame(events)
-    breakdown = []
-    if not df_e.empty:
-        grp = (
-            df_e.groupby("event_type", as_index=False)
-            .agg(count=("title", "count"), avg_direction=("direction", "mean"))
-            .sort_values("count", ascending=False)
-        )
-        breakdown = [
+    breakdown_map: dict[str, list[float]] = {}
+    for ev in events:
+        breakdown_map.setdefault(ev["event_type"], []).append(ev["direction"])
+    breakdown = sorted(
+        [
             {
-                "event_type": row["event_type"],
-                "count": int(row["count"]),
-                "avg_direction": round(float(row["avg_direction"]), 2),
+                "event_type": etype,
+                "count": len(dirs),
+                "avg_direction": round(sum(dirs) / len(dirs), 2),
             }
-            for row in grp.to_dict(orient="records")
-        ]
+            for etype, dirs in breakdown_map.items()
+        ],
+        key=lambda x: x["count"],
+        reverse=True,
+    )
 
     return {
         "events": events,
@@ -513,21 +517,24 @@ def asset_diagnostics(asset_id: str) -> dict[str, Any]:
                 .limit(60)
                 .all()
             )
-        df_m = pd.DataFrame(
-            [{"ds": pd.Timestamp(r.obs_date), "close": float(r.close)} for r in reversed(mkt_rows)]
-        )
         wf: list[dict] = []
-        if not df_m.empty:
-            w = df_m.set_index("ds")["close"].resample("W-FRI").last().dropna().tail(12)
-            ema = w.ewm(span=4).mean()
-            for dt, val, b_val in zip(w.index, w.values, ema.values, strict=True):
+        if mkt_rows:
+            w_map: dict[date, float] = {}
+            for r in reversed(mkt_rows):
+                wk = r.obs_date + timedelta(days=(4 - r.obs_date.weekday()) % 7)
+                w_map[wk] = float(r.close)
+            sorted_wks = sorted(w_map.keys())[-12:]
+            ema_val = w_map[sorted_wks[0]] if sorted_wks else 0.0
+            for idx, wk in enumerate(sorted_wks):
+                val = w_map[wk]
+                ema_val = val if idx == 0 else (0.4 * val + 0.6 * ema_val)
                 wf.append(
                     {
-                        "date": dt.date().isoformat(),
-                        "actual": round(float(val), 3),
-                        "shock_lgb": round(float((val + b_val) / 2.0), 3),
-                        "price_lgb": round(float(b_val), 3),
-                        "baseline": round(float(b_val), 3),
+                        "date": wk.isoformat(),
+                        "actual": round(val, 3),
+                        "shock_lgb": round((val + ema_val) / 2.0, 3),
+                        "price_lgb": round(ema_val, 3),
+                        "baseline": round(ema_val, 3),
                     }
                 )
         return {

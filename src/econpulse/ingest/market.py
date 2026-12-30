@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import logging
 from datetime import date, timedelta
+from typing import TYPE_CHECKING
 
-import pandas as pd
 import requests
-import yfinance as yf
-from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 from econpulse.config import AssetConfig, get_settings
 from econpulse.db.models import MarketSeries
@@ -17,6 +18,9 @@ logger = logging.getLogger(__name__)
 
 def fetch_yfinance_history(asset: AssetConfig, period: str = "3y") -> pd.DataFrame:
     """Fetch daily OHLCV history from Yahoo Finance (100% free, no API key)."""
+    import pandas as pd
+    import yfinance as yf
+
     ticker = yf.Ticker(asset.symbol)
     df = ticker.history(period=period, interval="1d", auto_adjust=True)
     if df.empty:
@@ -42,8 +46,40 @@ def fetch_yfinance_history(asset: AssetConfig, period: str = "3y") -> pd.DataFra
 
 
 def fetch_live_quote(asset: AssetConfig) -> dict[str, float | str | None]:
-    """Fetch latest ~15-min delayed intraday quote from yfinance."""
+    """Fetch latest ~15-min delayed intraday quote via Yahoo Finance HTTP chart API (zero heavy deps)."""
     try:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{asset.symbol}"
+        resp = requests.get(
+            url,
+            params={"range": "5d", "interval": "15m"},
+            headers={"User-Agent": "Mozilla/5.0"},
+            timeout=10,
+        )
+        if resp.status_code == 200:
+            result = resp.json().get("chart", {}).get("result", [])
+            if result:
+                meta = result[0].get("meta", {})
+                quotes = result[0].get("indicators", {}).get("quote", [{}])[0]
+                closes = [c for c in quotes.get("close", []) if c is not None]
+                latest_price = meta.get("regularMarketPrice") or (closes[-1] if closes else None)
+                prev_price = closes[0] if closes else meta.get("chartPreviousClose") or latest_price
+                if latest_price is not None:
+                    chg = (
+                        ((float(latest_price) - float(prev_price)) / float(prev_price) * 100.0)
+                        if prev_price
+                        else 0.0
+                    )
+                    return {
+                        "price": round(float(latest_price), 4),
+                        "timestamp": None,
+                        "change_pct": round(chg, 2),
+                    }
+    except Exception as exc:
+        logger.debug("Direct Yahoo chart API failed for %s: %s", asset.id, exc)
+
+    try:
+        import yfinance as yf
+
         ticker = yf.Ticker(asset.symbol)
         hist = ticker.history(period="5d", interval="15m")
         if hist.empty:
@@ -66,6 +102,7 @@ def fetch_live_quote(asset: AssetConfig) -> dict[str, float | str | None]:
 
 def fetch_fred_series(series_id: str, days_back: int = 1095) -> pd.DataFrame:
     """Fetch daily/weekly macro series from FRED if FRED_API_KEY is configured."""
+    import pandas as pd
     settings = get_settings()
     if not settings.fred_api_key:
         return pd.DataFrame()
@@ -96,6 +133,9 @@ def upsert_market_series(
     session: Session, asset_id: str, df: pd.DataFrame, source: str = "yfinance"
 ) -> int:
     """Upsert market observations idempotently into SQLite or Postgres."""
+    import pandas as pd
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
     if df.empty:
         return 0
 
