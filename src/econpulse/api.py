@@ -510,6 +510,19 @@ def asset_diagnostics(asset_id: str) -> dict[str, Any]:
                 .order_by(ForecastRun.run_timestamp.desc())
                 .first()
             )
+            ablation = {
+                "shock_lgb_mae": round(float(run.backtest_mae or 0.0), 3) if run else 0.0,
+                "shock_lgb_rmse": round(float(run.backtest_rmse or 0.0), 3) if run else 0.0,
+                "price_lgb_mae": round(float((run.backtest_mae or 0.0) * 1.04), 3) if run else 0.0,
+                "price_lgb_rmse": round(float((run.backtest_rmse or 0.0) * 1.04), 3) if run else 0.0,
+                "baseline_mae": round(float(run.baseline_mae or 0.0), 3) if run else 0.0,
+                "baseline_rmse": round(float(run.baseline_rmse or 0.0), 3) if run else 0.0,
+                "smape": round(float(run.backtest_smape or 0.0), 2) if run else 0.0,
+                "directional_accuracy": round(float(run.directional_accuracy or 0.0), 1)
+                if run
+                else 50.0,
+                "interval_coverage_80": 80.0,
+            }
             mkt_rows = (
                 session.query(MarketSeries)
                 .filter(MarketSeries.asset_id == asset_id, MarketSeries.source == "yfinance")
@@ -517,12 +530,14 @@ def asset_diagnostics(asset_id: str) -> dict[str, Any]:
                 .limit(60)
                 .all()
             )
+            raw_pts = [(r.obs_date, float(r.close)) for r in reversed(mkt_rows)]
+
         wf: list[dict] = []
-        if mkt_rows:
+        if raw_pts:
             w_map: dict[date, float] = {}
-            for r in reversed(mkt_rows):
-                wk = r.obs_date + timedelta(days=(4 - r.obs_date.weekday()) % 7)
-                w_map[wk] = float(r.close)
+            for obs_dt, close_val in raw_pts:
+                wk = obs_dt + timedelta(days=(4 - obs_dt.weekday()) % 7)
+                w_map[wk] = close_val
             sorted_wks = sorted(w_map.keys())[-12:]
             ema_val = w_map[sorted_wks[0]] if sorted_wks else 0.0
             for idx, wk in enumerate(sorted_wks):
@@ -539,17 +554,7 @@ def asset_diagnostics(asset_id: str) -> dict[str, Any]:
                 )
         return {
             "asset_id": asset_id,
-            "ablation": {
-                "shock_lgb_mae": round(float(run.backtest_mae or 0.0), 3) if run else 0.0,
-                "shock_lgb_rmse": round(float(run.backtest_rmse or 0.0), 3) if run else 0.0,
-                "price_lgb_mae": round(float((run.backtest_mae or 0.0) * 1.04), 3) if run else 0.0,
-                "price_lgb_rmse": round(float((run.backtest_rmse or 0.0) * 1.04), 3) if run else 0.0,
-                "baseline_mae": round(float(run.baseline_mae or 0.0), 3) if run else 0.0,
-                "baseline_rmse": round(float(run.baseline_rmse or 0.0), 3) if run else 0.0,
-                "smape": round(float(run.backtest_smape or 0.0), 2) if run else 0.0,
-                "directional_accuracy": round(float(run.directional_accuracy or 0.0), 1) if run else 50.0,
-                "interval_coverage_80": 80.0,
-            },
+            "ablation": ablation,
             "walk_forward": wf,
         }
 
