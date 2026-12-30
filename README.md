@@ -1,11 +1,11 @@
 # EconPulse AI — Commodity Price & Economic Shock Forecaster
 
-[![Live Demo](https://img.shields.io/badge/Live_App-Vercel-0ea5e9?style=for-the-badge&logo=vercel)](https://econpulse-ai-a3so-git-main-ziyat1.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live_App-Vercel-0ea5e9?style=for-the-badge&logo=vercel)](https://econpulse-ai-a3so.vercel.app/)
 [![GitHub](https://img.shields.io/badge/Stack-100%25_Free_%240%2Fmo-10b981?style=for-the-badge)](https://github.com/Sayed-jibril/econpulse-ai)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-TypeScript-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 
-**Live Web App:** **https://econpulse-ai-a3so-git-main-ziyat1.vercel.app/**
+**Live Web App:** **https://econpulse-ai-a3so.vercel.app/**
 
 **EconPulse AI** is a full-stack, **100% free ($0/month)** predictive analytics and macro intelligence terminal that combines quantitative time-series forecasting (**StatsForecast AutoETS** + **LightGBM Quantile Regression**) with **SHAP explainability**, **Open-Meteo** regional weather anomalies, **GDELT 2.0 / RSS** news shock extraction, and a **grounded Analyst Q&A** assistant across **18 global commodities and currencies**.
 
